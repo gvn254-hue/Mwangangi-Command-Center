@@ -1,0 +1,1186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#111111" />
+  <title>The Daily Stack</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    /* ── TOKENS ──────────────────────────────── */
+    :root {
+      --bg:      #111111;
+      --bg2:     #161616;
+      --card:    #1c1c1c;
+      --border:  #2a2a2a;
+      --teal:    #4ecdc4;
+      --gold:    #f7c948;
+      --purple:  #a78bfa;
+      --coral:   #ff6b6b;
+      --text:    #f0f0f0;
+      --muted:   #777777;
+      --radius:  12px;
+    }
+
+    /* ── RESET ───────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── HEADER ──────────────────────────────── */
+    header {
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      padding: 18px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .logo {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: 1.45rem;
+      letter-spacing: -0.01em;
+    }
+    .logo span { color: var(--teal); }
+    .date-badge { font-size: 0.78rem; color: var(--muted); }
+
+    /* ── TAB NAV ─────────────────────────────── */
+    .tabs {
+      display: flex;
+      gap: 6px;
+      padding: 12px 28px;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+    }
+    .tab-btn {
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 8px 22px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 0.84rem;
+      font-family: 'Inter', sans-serif;
+      font-weight: 500;
+      white-space: nowrap;
+      transition: all 0.2s;
+    }
+    .tab-btn:hover { border-color: var(--teal); color: var(--teal); }
+    .tab-btn.active { background: var(--teal); border-color: var(--teal); color: #111; font-weight: 600; }
+
+    /* ── MAIN ────────────────────────────────── */
+    main {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 36px 28px 60px;
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* ── TYPOGRAPHY ──────────────────────────── */
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: 2.1rem;
+      margin-bottom: 6px;
+    }
+    .section-subtitle { color: var(--muted); font-size: 0.88rem; margin-bottom: 30px; }
+
+    /* ── CARD ────────────────────────────────── */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      margin-bottom: 14px;
+    }
+    .card.accent-teal   { border-top: 3px solid var(--teal); }
+    .card.accent-gold   { border-top: 3px solid var(--gold); }
+    .card.accent-purple { border-top: 3px solid var(--purple); }
+    .card.accent-coral  { border-top: 3px solid var(--coral); }
+    .card-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--teal);
+      margin-bottom: 6px;
+    }
+    .card-label.gold   { color: var(--gold); }
+    .card-label.purple { color: var(--purple); }
+    .card-label.coral  { color: var(--coral); }
+    .card-note { font-size: 0.8rem; color: var(--muted); margin-bottom: 14px; }
+
+    /* ── DAY SELECTOR ────────────────────────── */
+    .day-selector { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 26px; }
+    .day-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 8px 18px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.83rem;
+      font-family: 'Inter', sans-serif;
+      transition: all 0.2s;
+    }
+    .day-btn:hover { border-color: var(--teal); color: var(--teal); }
+    .day-btn.active { background: var(--teal); border-color: var(--teal); color: #111; font-weight: 600; }
+
+    /* ── BLOCK HEADER ────────────────────────── */
+    .block-header {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .rest-badge {
+      display: inline-flex;
+      align-items: center;
+      font-size: 0.68rem;
+      color: var(--gold);
+      background: rgba(247,201,72,0.1);
+      padding: 2px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(247,201,72,0.25);
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+
+    /* ── SET ROWS ────────────────────────────── */
+    .movement-name {
+      font-size: 0.93rem;
+      font-weight: 600;
+      color: var(--text);
+      margin: 16px 0 8px;
+    }
+    .movement-name:first-of-type { margin-top: 0; }
+    .set-col-headers {
+      display: grid;
+      grid-template-columns: 38px 70px 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .set-col-label {
+      font-size: 0.65rem;
+      color: var(--muted);
+      text-align: center;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .set-row {
+      display: grid;
+      grid-template-columns: 38px 70px 1fr 1fr;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 7px;
+    }
+    .set-label { font-size: 0.72rem; color: var(--muted); font-weight: 600; text-align: center; }
+    .set-target {
+      font-size: 0.78rem;
+      color: var(--muted);
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 6px;
+      text-align: center;
+    }
+    .set-input {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 8px;
+      color: var(--text);
+      font-size: 0.85rem;
+      font-family: 'Inter', sans-serif;
+      width: 100%;
+      text-align: center;
+      transition: border-color 0.2s;
+      -moz-appearance: textfield;
+    }
+    .set-input::-webkit-outer-spin-button,
+    .set-input::-webkit-inner-spin-button { -webkit-appearance: none; }
+    .set-input:focus { outline: none; border-color: var(--teal); }
+    .set-input::placeholder { color: #444; }
+
+    /* ── SUPERSET DIVIDER ────────────────────── */
+    .superset-divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 14px 0;
+    }
+    .superset-divider span {
+      font-size: 0.65rem;
+      color: var(--teal);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      white-space: nowrap;
+    }
+    .superset-divider::before,
+    .superset-divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+    /* ── CHECKLIST ───────────────────────────── */
+    .checklist-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      user-select: none;
+    }
+    .checklist-item:last-child { border-bottom: none; }
+    .checklist-item input[type="checkbox"] {
+      width: 17px; height: 17px;
+      accent-color: var(--teal);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .checklist-item .cl-name { flex: 1; font-size: 0.88rem; }
+    .checklist-item .cl-note { font-size: 0.72rem; color: var(--muted); }
+
+    /* ── WARMUP ──────────────────────────────── */
+    .warmup-toggle {
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 16px;
+      color: var(--muted);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.83rem;
+      cursor: pointer;
+      width: 100%;
+      text-align: left;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      transition: all 0.2s;
+    }
+    .warmup-toggle:hover { border-color: var(--teal); color: var(--teal); }
+    .warmup-toggle.open { border-color: var(--teal); color: var(--teal); }
+    .warmup-body { display: none; padding: 4px 0 8px; }
+    .warmup-body.open { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .warmup-col h4 {
+      font-size: 0.68rem;
+      color: var(--teal);
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+    .warmup-col ul { list-style: none; }
+    .warmup-col li {
+      font-size: 0.8rem;
+      color: var(--muted);
+      padding: 5px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .warmup-col li:last-child { border-bottom: none; }
+
+    /* ── BUTTONS ─────────────────────────────── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 11px 22px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-family: 'Inter', sans-serif;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+    .btn-primary { background: var(--teal); color: #111; }
+    .btn-primary:hover { background: #3dbdb5; transform: translateY(-1px); }
+    .btn-danger {
+      background: none; border: none;
+      color: #ff4444; font-size: 0.78rem;
+      padding: 4px 8px; cursor: pointer;
+      border-radius: 4px; font-family: 'Inter', sans-serif;
+    }
+    .btn-danger:hover { background: rgba(255,68,68,0.1); }
+    .action-row {
+      display: flex;
+      gap: 12px;
+      margin-top: 22px;
+      padding-top: 22px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* ── MEAL FORM ───────────────────────────── */
+    .meal-form {
+      display: flex;
+      gap: 10px;
+      align-items: flex-end;
+      flex-wrap: wrap;
+    }
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--muted);
+    }
+    .form-input, .form-select {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      color: var(--text);
+      font-size: 0.88rem;
+      font-family: 'Inter', sans-serif;
+      transition: border-color 0.2s;
+    }
+    .form-input { min-width: 240px; flex: 1; }
+    .form-input:focus, .form-select:focus { outline: none; border-color: var(--teal); }
+    .form-select option { background: #1c1c1c; }
+
+    /* ── MEAL LIST ───────────────────────────── */
+    .meal-type-group { margin-bottom: 20px; }
+    .meal-type-label {
+      font-size: 0.67rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--teal);
+      margin-bottom: 8px;
+    }
+    .meal-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 6px;
+    }
+    .meal-item-name { font-size: 0.9rem; font-weight: 500; }
+    .meal-item-time { font-size: 0.73rem; color: var(--muted); margin-top: 2px; }
+
+    /* ── HABIT GRID ──────────────────────────── */
+    .habit-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+    .habit-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      cursor: pointer;
+      transition: all 0.2s;
+      user-select: none;
+    }
+    .habit-card:hover { border-color: var(--teal); }
+    .habit-card.done {
+      border-color: var(--teal);
+      background: rgba(78,205,196,0.07);
+    }
+    .habit-icon { font-size: 1.35rem; flex-shrink: 0; }
+    .habit-label { flex: 1; font-size: 0.84rem; font-weight: 500; }
+    .habit-check {
+      width: 22px; height: 22px;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.65rem; font-weight: 700;
+      transition: all 0.2s;
+      flex-shrink: 0;
+    }
+    .habit-card.done .habit-check { background: var(--teal); border-color: var(--teal); color: #111; }
+
+    /* ── WEEKLY GRID ─────────────────────────── */
+    .weekly-wrap {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      overflow-x: auto;
+    }
+    .wg-header {
+      display: grid;
+      grid-template-columns: 175px repeat(7, 1fr);
+      background: var(--bg2);
+      padding: 10px 16px;
+      gap: 4px;
+      min-width: 560px;
+    }
+    .wg-day-label {
+      font-size: 0.67rem;
+      color: var(--muted);
+      text-align: center;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .wg-day-label.today { color: var(--teal); }
+    .wg-row {
+      display: grid;
+      grid-template-columns: 175px repeat(7, 1fr);
+      padding: 7px 16px;
+      gap: 4px;
+      border-top: 1px solid var(--border);
+      align-items: center;
+      min-width: 560px;
+    }
+    .wg-habit-name { font-size: 0.77rem; color: var(--muted); }
+    .wg-cell { display: flex; justify-content: center; align-items: center; }
+    .cell-dot {
+      width: 22px; height: 22px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.58rem; font-weight: 700;
+    }
+    .cell-dot.done { background: var(--teal); border-color: var(--teal); color: #111; }
+
+    /* ── HISTORY ─────────────────────────────── */
+    .history-section { margin-top: 38px; }
+    .history-title {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .history-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 13px 18px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .history-date { font-size: 0.85rem; font-weight: 600; }
+    .history-sub { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+
+    /* ── EMPTY STATE ─────────────────────────── */
+    .empty-state {
+      text-align: center;
+      padding: 44px 20px;
+      color: var(--muted);
+    }
+    .empty-icon { font-size: 2.6rem; margin-bottom: 12px; }
+    .empty-state p { font-size: 0.88rem; }
+
+    /* ── BADGES ──────────────────────────────── */
+    .badge-teal {
+      display: inline-flex; align-items: center; gap: 4px;
+      background: rgba(78,205,196,0.1);
+      border: 1px solid rgba(78,205,196,0.2);
+      color: var(--teal);
+      font-size: 0.78rem; font-weight: 600;
+      padding: 3px 11px; border-radius: 999px;
+    }
+
+    /* ── TOAST ───────────────────────────────── */
+    .toast {
+      position: fixed;
+      bottom: 28px; right: 28px;
+      background: var(--teal);
+      color: #111;
+      padding: 12px 22px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      z-index: 999;
+      animation: slideUp 0.3s ease;
+      pointer-events: none;
+    }
+    @keyframes slideUp {
+      from { transform: translateY(16px); opacity: 0; }
+      to   { transform: translateY(0);    opacity: 1; }
+    }
+
+    /* ── REST DAY ────────────────────────────── */
+    .rest-day {
+      text-align: center;
+      padding: 56px 24px;
+    }
+    .rest-day-icon { font-size: 3.5rem; margin-bottom: 16px; }
+    .rest-day h2 {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: 1.5rem;
+      margin-bottom: 8px;
+    }
+    .rest-day p { color: var(--muted); font-size: 0.88rem; }
+
+    /* ── RESPONSIVE ──────────────────────────── */
+    @media (max-width: 600px) {
+      main { padding: 24px 16px 60px; }
+      header { padding: 14px 16px; }
+      .tabs { padding: 10px 16px; }
+      .warmup-body.open { grid-template-columns: 1fr; }
+      .habit-grid { grid-template-columns: 1fr 1fr; }
+      .set-col-headers,
+      .set-row { grid-template-columns: 30px 58px 1fr 1fr; }
+      .form-input { min-width: 160px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══ HEADER ════════════════════════════════ -->
+<header>
+  <div class="logo">The Daily <span>Stack</span></div>
+  <div class="date-badge" id="current-date"></div>
+</header>
+
+<!-- ══ TAB NAV ═══════════════════════════════ -->
+<nav class="tabs">
+  <button class="tab-btn active" onclick="showTab('workout', this)">💪 Workout</button>
+  <button class="tab-btn" onclick="showTab('meals', this)">🍽️ Meals</button>
+  <button class="tab-btn" onclick="showTab('habits', this)">✅ Habits</button>
+</nav>
+
+<!-- ══ MAIN ══════════════════════════════════ -->
+<main>
+
+  <!-- ── WORKOUT TAB ──────────────────────── -->
+  <section class="tab-panel active" id="tab-workout">
+    <h1 class="section-title">Workout Tracker</h1>
+    <p class="section-subtitle">#SIFU FIT 360 &nbsp;·&nbsp; #SHRED 254 &nbsp;·&nbsp; Phase 1 &nbsp;·&nbsp; 6 Weeks</p>
+
+    <div class="day-selector">
+      <button class="day-btn active" onclick="selectDay('day1', this)">Day 1 · Full Body</button>
+      <button class="day-btn" onclick="selectDay('day2', this)">Day 2 · Solo</button>
+      <button class="day-btn" onclick="selectDay('day3', this)">Day 3 · Conditioning</button>
+      <button class="day-btn" onclick="selectDay('day4', this)">Day 4 · Solo</button>
+      <button class="day-btn" onclick="selectDay('rest', this)">😴 Rest</button>
+    </div>
+
+    <div id="workout-content"></div>
+    <div id="workout-history"></div>
+  </section>
+
+  <!-- ── MEALS TAB ────────────────────────── -->
+  <section class="tab-panel" id="tab-meals">
+    <h1 class="section-title">Meal Tracker</h1>
+    <p class="section-subtitle">Your daily food diary</p>
+
+    <div class="card accent-teal">
+      <div class="card-label">Log a Meal</div>
+      <div class="meal-form">
+        <div class="form-group" style="flex:1;">
+          <label class="form-label">Meal Name</label>
+          <input type="text" class="form-input" id="meal-name" placeholder="e.g. Ugali &amp; Sukuma Wiki" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Type</label>
+          <select class="form-select" id="meal-type">
+            <option value="Breakfast">Breakfast</option>
+            <option value="Lunch">Lunch</option>
+            <option value="Dinner">Dinner</option>
+            <option value="Snack">Snack</option>
+          </select>
+        </div>
+        <button class="btn btn-primary" onclick="addMeal()" style="margin-bottom:1px;">+ Add</button>
+      </div>
+    </div>
+
+    <div id="meal-list"></div>
+    <div id="meal-history"></div>
+  </section>
+
+  <!-- ── HABITS TAB ────────────────────────── -->
+  <section class="tab-panel" id="tab-habits">
+    <h1 class="section-title">Habit Tracker</h1>
+    <p class="section-subtitle">Daily commitments &nbsp;·&nbsp; <span id="habit-count"></span></p>
+
+    <div class="habit-grid" id="habit-grid"></div>
+
+    <div class="card accent-gold">
+      <div class="card-label gold">Weekly Overview</div>
+      <div id="weekly-grid"></div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+// ════════════════════════════════════════════════
+//  WORKOUT DATA  (#SIFU FIT 360 · Phase 1)
+// ════════════════════════════════════════════════
+const PLAN = {
+  day1: {
+    label: 'Full Body', type: 'With Coach', color: 'teal',
+    warmup: {
+      scheme: '8 × 2 each',
+      upper: ['Push Up', 'Russian Twist', 'Weighted Good Morning'],
+      lower: ['Hyperextension', 'Good Morning', 'Free Bar BB Back Squats', 'Free Bar BB Front Squat']
+    },
+    blocks: [
+      {
+        id: 'b1', type: 'superset', rest: '3 min',
+        movements: [
+          { name: 'BB Back Squat', sets: [15,15,10,10,5,5] },
+          { name: 'Jump Squat',    sets: [6,6,6] }
+        ]
+      },
+      {
+        id: 'b2', type: 'superset', rest: '3 min',
+        movements: [
+          { name: 'Pendlay Row',    sets: [10,10,10,10] },
+          { name: 'Floor BB Press', sets: [10,10,10,10] }
+        ]
+      },
+      {
+        id: 'b3', type: 'superset', rest: '3 min',
+        movements: [
+          { name: 'Hang Clean',  sets: [6,6,6,6] },
+          { name: 'Push Press',  sets: [6,6,6,6] }
+        ]
+      },
+      {
+        id: 'core', type: 'checklist', label: 'Core Stability',
+        items: [
+          { name: 'Planks',        note: '45 sec × 3' },
+          { name: 'Russian Twist', note: '12 × 3' },
+          { name: 'Crunches',      note: '12 × 3' }
+        ]
+      }
+    ]
+  },
+
+  day2: {
+    label: 'Solo HIIT + Arms', type: 'Solo', color: 'gold',
+    blocks: [
+      {
+        id: 'hiit', type: 'hiit', label: 'HIIT Plate Complex',
+        note: '8 rounds · 10 reps · 45 sec rest',
+        items: ['Front Raise', 'Plate Overhead Rotations', 'Alternating Lunge to Wood Chop', 'Clean and Jerk', 'Plate Walk Over Push Up']
+      },
+      {
+        id: 'arms', type: 'superset', label: 'Arms',
+        movements: [
+          { name: 'Straight Bar Curls',    sets: [12,12,12] },
+          { name: 'Triceps Overhead Press', sets: [12,12,12] }
+        ]
+      }
+    ]
+  },
+
+  day3: {
+    label: 'Conditioning', type: 'With Coach', color: 'coral',
+    blocks: [
+      {
+        id: 'b1', type: 'superset', rest: null,
+        movements: [
+          { name: 'RDL',         sets: [12,12,12] },
+          { name: 'Power Clean', sets: [12,12,12,12] }
+        ]
+      },
+      {
+        id: 'cardio', type: 'checklist', label: 'Cardio Circuit',
+        items: [
+          { name: 'Short Sprints → Tuck Jump Burpee', note: '6 sprints · 3 burpees · 4 rounds · 1 min rest' },
+          { name: 'Down Up + Shoulder Plate Rolls',   note: '45 sec · 6 rolls · 8 rounds · 1 min rest' },
+          { name: 'BOXING',                            note: '4 min rest before starting' }
+        ]
+      }
+    ]
+  },
+
+  day4: {
+    label: 'Solo HIIT + Core + Arms', type: 'Solo', color: 'purple',
+    blocks: [
+      {
+        id: 'hiit', type: 'hiit', label: 'HIIT Plate Complex',
+        note: '8 rounds · 10 reps · 45 sec rest',
+        items: ['Front Raise', 'Plate Overhead Rotations', 'Alternating Lunge to Wood Chop', 'Clean and Jerk']
+      },
+      {
+        id: 'core', type: 'checklist', label: 'Core Stability',
+        items: [
+          { name: 'Planks',        note: '45 sec × 2' },
+          { name: 'Russian Twist', note: '12 × 2' },
+          { name: 'Knee Crunches', note: '15 × 2' }
+        ]
+      },
+      {
+        id: 'arms', type: 'superset', label: 'Arms & Calves',
+        movements: [
+          { name: 'DB Curls',              sets: [12,12,12] },
+          { name: 'Hammer Curl',           sets: [12,12,12] },
+          { name: 'Triceps French Press',  sets: [12,12,12] },
+          { name: 'Calf Risers',           sets: [15,15,15,15] }
+        ]
+      }
+    ]
+  }
+};
+
+// ════════════════════════════════════════════════
+//  HABIT DATA
+// ════════════════════════════════════════════════
+const HABITS = [
+  { id: 'meditate',     label: 'Meditate',              icon: '🧘' },
+  { id: 'read',         label: 'Read',                  icon: '📚' },
+  { id: 'social-media', label: 'Sub 2hrs Social Media', icon: '📱' },
+  { id: 'no-bad-habit', label: 'No Bad Habit',          icon: '🚫' },
+  { id: 'workout',      label: 'Workout',               icon: '💪' },
+  { id: 'meal-track',   label: 'Meal Tracking',         icon: '🍽️' },
+  { id: 'bible',        label: 'Bible',                 icon: '📖' }
+];
+
+// ════════════════════════════════════════════════
+//  STATE
+// ════════════════════════════════════════════════
+let currentDay = 'day1';
+
+// ════════════════════════════════════════════════
+//  STORAGE HELPERS
+// ════════════════════════════════════════════════
+const getWorkoutLogs = () => JSON.parse(localStorage.getItem('ds_workout') || '[]');
+const getMealLogs    = () => JSON.parse(localStorage.getItem('ds_meals')   || '[]');
+const getHabitLogs   = () => JSON.parse(localStorage.getItem('ds_habits')  || '{}');
+const saveWorkoutLogs = d => localStorage.setItem('ds_workout', JSON.stringify(d));
+const saveMealLogs    = d => localStorage.setItem('ds_meals',   JSON.stringify(d));
+const saveHabitLogs   = d => localStorage.setItem('ds_habits',  JSON.stringify(d));
+
+// ════════════════════════════════════════════════
+//  UTILITIES
+// ════════════════════════════════════════════════
+function todayStr() {
+  return new Date().toISOString().split('T')[0];
+}
+
+function fmtDate(s) {
+  return new Date(s + 'T12:00:00').toLocaleDateString('en-KE', {
+    weekday: 'short', month: 'short', day: 'numeric'
+  });
+}
+
+function showToast(msg) {
+  const old = document.querySelector('.toast');
+  if (old) old.remove();
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.textContent = msg;
+  document.body.appendChild(el);
+  setTimeout(() => el && el.remove(), 3000);
+}
+
+function showTab(tab, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ════════════════════════════════════════════════
+//  WORKOUT — RENDER
+// ════════════════════════════════════════════════
+function selectDay(dayKey, btn) {
+  currentDay = dayKey;
+  document.querySelectorAll('.day-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderWorkout();
+}
+
+function renderWorkout() {
+  const el = document.getElementById('workout-content');
+
+  if (currentDay === 'rest') {
+    el.innerHTML = `
+      <div class="card rest-day">
+        <div class="rest-day-icon">😴</div>
+        <h2>Rest Day</h2>
+        <p>Recovery is where the gains happen. Rest up, fuel well.</p>
+      </div>`;
+    renderWorkoutHistory();
+    return;
+  }
+
+  const plan = PLAN[currentDay];
+  let html = '';
+
+  // Warm-up (Day 1)
+  if (plan.warmup) {
+    html += `
+      <div class="card accent-${plan.color}" style="margin-bottom:14px;">
+        <button class="warmup-toggle" id="warmup-btn" onclick="toggleWarmup()">
+          <span>🔥 Warm-Up &nbsp;<small style="font-size:0.7rem;color:var(--muted);">${plan.warmup.scheme}</small></span>
+          <span id="warmup-arrow">▶</span>
+        </button>
+        <div class="warmup-body" id="warmup-body">
+          <div class="warmup-col">
+            <h4>Upper Body</h4>
+            <ul>${plan.warmup.upper.map(e => `<li>${e}</li>`).join('')}</ul>
+          </div>
+          <div class="warmup-col">
+            <h4>Lower Body</h4>
+            <ul>${plan.warmup.lower.map(e => `<li>${e}</li>`).join('')}</ul>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  // Blocks
+  plan.blocks.forEach((block, bi) => {
+    if (block.type === 'superset')  html += renderSupersetBlock(block, bi, plan.color);
+    if (block.type === 'hiit')      html += renderHIITBlock(block, plan.color);
+    if (block.type === 'checklist') html += renderChecklistBlock(block, plan.color);
+  });
+
+  html += `
+    <div class="action-row">
+      <button class="btn btn-primary" onclick="logWorkout()">💾 Log Session</button>
+    </div>`;
+
+  el.innerHTML = html;
+  renderWorkoutHistory();
+}
+
+function toggleWarmup() {
+  const body = document.getElementById('warmup-body');
+  const btn  = document.getElementById('warmup-btn');
+  const arrow = document.getElementById('warmup-arrow');
+  body.classList.toggle('open');
+  btn.classList.toggle('open');
+  arrow.textContent = body.classList.contains('open') ? '▼' : '▶';
+}
+
+function renderSupersetBlock(block, bi, color) {
+  const hasLabel   = !!block.label;
+  const isMulti    = block.movements.length > 1;
+  const blockTitle = hasLabel
+    ? block.label
+    : (isMulti ? `Superset ${bi + 1}` : block.movements[0].name);
+
+  let html = `<div class="card accent-${color}">`;
+  html += `<div class="block-header">${blockTitle}`;
+  if (block.rest) html += `<span class="rest-badge">⏱ ${block.rest} rest</span>`;
+  html += `</div>`;
+
+  block.movements.forEach((mv, mi) => {
+    if (mi > 0 && isMulti) {
+      html += `<div class="superset-divider"><span>Superset</span></div>`;
+    }
+    html += `<div class="movement-name">${mv.name}</div>`;
+    html += `<div class="set-col-headers">
+      <div class="set-col-label"></div>
+      <div class="set-col-label">Target</div>
+      <div class="set-col-label">Weight kg</div>
+      <div class="set-col-label">Reps Done</div>
+    </div>`;
+
+    mv.sets.forEach((target, si) => {
+      const key = `${currentDay}-${block.id}-m${mi}-s${si}`;
+      html += `<div class="set-row">
+        <div class="set-label">S${si+1}</div>
+        <div class="set-target">${target}</div>
+        <input class="set-input" type="number" id="w-${key}" placeholder="—" min="0" step="2.5" />
+        <input class="set-input" type="number" id="r-${key}" placeholder="${target}" min="0" />
+      </div>`;
+    });
+  });
+
+  html += `</div>`;
+  return html;
+}
+
+function renderHIITBlock(block, color) {
+  let html = `<div class="card accent-${color}">`;
+  html += `<div class="card-label ${color}">${block.label}</div>`;
+  html += `<div class="card-note">${block.note}</div>`;
+  block.items.forEach((item, i) => {
+    const id = `hiit-${block.id}-${i}`;
+    html += `<label class="checklist-item" for="${id}">
+      <input type="checkbox" id="${id}" />
+      <span class="cl-name">${item}</span>
+    </label>`;
+  });
+  html += `</div>`;
+  return html;
+}
+
+function renderChecklistBlock(block, color) {
+  let html = `<div class="card accent-${color}">`;
+  html += `<div class="card-label ${color}">${block.label}</div>`;
+  block.items.forEach((item, i) => {
+    const id = `chk-${block.id}-${i}`;
+    html += `<label class="checklist-item" for="${id}">
+      <input type="checkbox" id="${id}" />
+      <span class="cl-name">${item.name}</span>
+      <span class="cl-note">${item.note}</span>
+    </label>`;
+  });
+  html += `</div>`;
+  return html;
+}
+
+// ════════════════════════════════════════════════
+//  WORKOUT — LOG
+// ════════════════════════════════════════════════
+function logWorkout() {
+  if (currentDay === 'rest') return;
+  const plan = PLAN[currentDay];
+
+  const session = {
+    id: Date.now(),
+    date: todayStr(),
+    day: currentDay,
+    label: plan.label,
+    type: plan.type,
+    exercises: []
+  };
+
+  plan.blocks.forEach((block, bi) => {
+    if (block.type !== 'superset') return;
+    block.movements.forEach((mv, mi) => {
+      const sets = mv.sets.map((target, si) => {
+        const key = `${currentDay}-${block.id}-m${mi}-s${si}`;
+        return {
+          target,
+          weight: document.getElementById('w-' + key)?.value || '',
+          reps:   document.getElementById('r-' + key)?.value || ''
+        };
+      });
+      session.exercises.push({ name: mv.name, sets });
+    });
+  });
+
+  const logs = getWorkoutLogs();
+  logs.unshift(session);
+  saveWorkoutLogs(logs);
+  showToast('💪 Session logged!');
+  renderWorkoutHistory();
+}
+
+function renderWorkoutHistory() {
+  const el   = document.getElementById('workout-history');
+  const logs = getWorkoutLogs().slice(0, 8);
+  if (!logs.length) { el.innerHTML = ''; return; }
+
+  let html = `<div class="history-section"><div class="history-title">Recent Sessions</div>`;
+  logs.forEach(log => {
+    html += `<div class="history-item">
+      <div>
+        <div class="history-date">${fmtDate(log.date)}</div>
+        <div class="history-sub">${log.label} · ${log.type}</div>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center;">
+        <span style="font-size:0.75rem;color:var(--teal);font-weight:600;">${log.day.replace('day','Day ')}</span>
+        <button class="btn-danger" onclick="deleteWorkout(${log.id})">✕</button>
+      </div>
+    </div>`;
+  });
+  html += `</div>`;
+  el.innerHTML = html;
+}
+
+function deleteWorkout(id) {
+  saveWorkoutLogs(getWorkoutLogs().filter(l => l.id !== id));
+  renderWorkoutHistory();
+}
+
+// ════════════════════════════════════════════════
+//  MEAL TRACKER
+// ════════════════════════════════════════════════
+function addMeal() {
+  const nameEl = document.getElementById('meal-name');
+  const name   = nameEl.value.trim();
+  const type   = document.getElementById('meal-type').value;
+  if (!name) { showToast('⚠️ Enter a meal name first'); return; }
+
+  const logs = getMealLogs();
+  logs.push({
+    id:   Date.now(),
+    date: todayStr(),
+    name, type,
+    time: new Date().toLocaleTimeString('en-KE', { hour: '2-digit', minute: '2-digit' })
+  });
+  saveMealLogs(logs);
+  nameEl.value = '';
+  renderMeals();
+  showToast('🍽️ Meal logged!');
+}
+
+function deleteMeal(id) {
+  saveMealLogs(getMealLogs().filter(m => m.id !== id));
+  renderMeals();
+}
+
+function renderMeals() {
+  const t      = todayStr();
+  const all    = getMealLogs();
+  const today  = all.filter(m => m.date === t);
+  const el     = document.getElementById('meal-list');
+
+  if (!today.length) {
+    el.innerHTML = `<div class="empty-state"><div class="empty-icon">🍽️</div><p>No meals logged today yet.</p></div>`;
+  } else {
+    const ORDER = ['Breakfast','Lunch','Dinner','Snack'];
+    const grp   = {};
+    ORDER.forEach(tp => grp[tp] = []);
+    today.forEach(m => { if (grp[m.type]) grp[m.type].push(m); });
+
+    let html = '';
+    ORDER.forEach(tp => {
+      if (!grp[tp].length) return;
+      html += `<div class="meal-type-group">
+        <div class="meal-type-label">${tp}</div>`;
+      grp[tp].forEach(m => {
+        html += `<div class="meal-item">
+          <div>
+            <div class="meal-item-name">${m.name}</div>
+            <div class="meal-item-time">${m.time}</div>
+          </div>
+          <button class="btn-danger" onclick="deleteMeal(${m.id})">✕</button>
+        </div>`;
+      });
+      html += `</div>`;
+    });
+    el.innerHTML = html;
+  }
+
+  renderMealHistory(all, t);
+}
+
+function renderMealHistory(all, t) {
+  const past = all.filter(m => m.date !== t);
+  const el   = document.getElementById('meal-history');
+  if (!past.length) { el.innerHTML = ''; return; }
+
+  const byDate = {};
+  past.forEach(m => { (byDate[m.date] = byDate[m.date] || []).push(m); });
+  const dates = Object.keys(byDate).sort((a,b) => b.localeCompare(a)).slice(0,5);
+
+  let html = `<div class="history-section"><div class="history-title">Past Days</div>`;
+  dates.forEach(d => {
+    const ms = byDate[d];
+    html += `<div class="history-item">
+      <div>
+        <div class="history-date">${fmtDate(d)}</div>
+        <div class="history-sub">${ms.map(m => m.name).join(', ')}</div>
+      </div>
+      <div style="font-size:0.78rem;color:var(--muted);">${ms.length} meal${ms.length !== 1 ? 's' : ''}</div>
+    </div>`;
+  });
+  html += `</div>`;
+  el.innerHTML = html;
+}
+
+// ════════════════════════════════════════════════
+//  HABIT TRACKER
+// ════════════════════════════════════════════════
+function toggleHabit(id) {
+  const logs = getHabitLogs();
+  const t    = todayStr();
+  if (!logs[t]) logs[t] = {};
+  logs[t][id] = !logs[t][id];
+  saveHabitLogs(logs);
+  renderHabits();
+  renderWeeklyGrid();
+}
+
+function renderHabits() {
+  const logs  = getHabitLogs();
+  const t     = todayStr();
+  const today = logs[t] || {};
+  const done  = HABITS.filter(h => today[h.id]).length;
+
+  document.getElementById('habit-count').innerHTML =
+    `<span class="badge-teal">${done} / ${HABITS.length} done today</span>`;
+
+  document.getElementById('habit-grid').innerHTML = HABITS.map(h => {
+    const isDone = !!today[h.id];
+    return `<div class="habit-card${isDone ? ' done' : ''}" onclick="toggleHabit('${h.id}')">
+      <div class="habit-icon">${h.icon}</div>
+      <div class="habit-label">${h.label}</div>
+      <div class="habit-check">${isDone ? '✓' : ''}</div>
+    </div>`;
+  }).join('');
+}
+
+function renderWeeklyGrid() {
+  const logs = getHabitLogs();
+  const t    = todayStr();
+
+  const days = Array.from({ length: 7 }, (_, i) => {
+    const d = new Date();
+    d.setDate(d.getDate() - (6 - i));
+    const ds = d.toISOString().split('T')[0];
+    return {
+      ds,
+      label: d.toLocaleDateString('en-KE', { weekday: 'short' }),
+      isToday: ds === t
+    };
+  });
+
+  let html = `<div class="weekly-wrap">
+    <div class="wg-header">
+      <div></div>
+      ${days.map(d => `<div class="wg-day-label${d.isToday ? ' today' : ''}">${d.label}</div>`).join('')}
+    </div>`;
+
+  HABITS.forEach(h => {
+    html += `<div class="wg-row">
+      <div class="wg-habit-name">${h.icon} ${h.label}</div>
+      ${days.map(d => {
+        const done = logs[d.ds] && logs[d.ds][h.id];
+        return `<div class="wg-cell"><div class="cell-dot${done ? ' done' : ''}">${done ? '✓' : ''}</div></div>`;
+      }).join('')}
+    </div>`;
+  });
+
+  html += `</div>`;
+  document.getElementById('weekly-grid').innerHTML = html;
+}
+
+// ════════════════════════════════════════════════
+//  INIT
+// ════════════════════════════════════════════════
+function init() {
+  document.getElementById('current-date').textContent =
+    new Date().toLocaleDateString('en-KE', {
+      weekday: 'long', month: 'long', day: 'numeric', year: 'numeric'
+    });
+
+  document.getElementById('meal-name').addEventListener('keydown', e => {
+    if (e.key === 'Enter') addMeal();
+  });
+
+  renderWorkout();
+  renderMeals();
+  renderHabits();
+  renderWeeklyGrid();
+}
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+{
+  "name": "the-daily-stack",
+  "version": "1.0.0",
+  "description": "Mwangangi's personal daily command center",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2"
+  },
+  "engines": {
+    "node": ">=16.0.0"
+  }
+}
